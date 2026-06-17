@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#372E2D" />
+  <title>Chille Link Builder</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="header">
+    <h1>🌿 Chille Link Builder</h1>
+    <p>Create tracking links for social, QR, and manual sharing</p>
+  </header>
+
+  <main class="container">
+
+    <!-- Step 1: URL -->
+    <div class="card">
+      <div class="step-label">Step 1</div>
+      <h2>Page URL</h2>
+      <div class="url-input-wrap">
+        <input
+          id="url-input"
+          class="url-input"
+          type="url"
+          inputmode="url"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="https://www.chille.com.au/products/…"
+          aria-label="Page URL"
+        />
+      </div>
+      <div id="url-error" class="error-msg" role="alert"></div>
+    </div>
+
+    <!-- Step 2: Platform / placement -->
+    <div class="card" id="step-platform">
+      <div class="step-label">Step 2</div>
+      <h2>Where are you sharing this?</h2>
+
+      <div id="preset-groups" class="preset-groups"></div>
+
+      <!-- Advanced / manual -->
+      <button id="advanced-toggle" class="advanced-toggle" type="button" aria-expanded="false">
+        <span class="chevron">▾</span>
+        Other / manual (advanced)
+      </button>
+      <div id="advanced-panel" class="advanced-panel" aria-hidden="true">
+        <div class="manual-fields">
+          <div class="field-row">
+            <label for="manual-source">utm_source</label>
+            <input id="manual-source" class="field-input" type="text" placeholder="e.g. pinterest" autocapitalize="off" autocorrect="off" spellcheck="false" />
+          </div>
+          <div class="field-row">
+            <label for="manual-medium">utm_medium</label>
+            <input id="manual-medium" class="field-input" type="text" placeholder="e.g. organic_social" autocapitalize="off" autocorrect="off" spellcheck="false" />
+          </div>
+          <div class="field-row">
+            <label for="manual-campaign">utm_campaign</label>
+            <input id="manual-campaign" class="field-input" type="text" placeholder="e.g. organic" autocapitalize="off" autocorrect="off" spellcheck="false" />
+          </div>
+          <div class="field-row">
+            <label for="manual-content">utm_content</label>
+            <input id="manual-content" class="field-input" type="text" placeholder="e.g. ginger_beer" autocapitalize="off" autocorrect="off" spellcheck="false" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Topic (shown/hidden by JS) -->
+    <div class="card" id="topic-section" style="display:none">
+      <div class="step-label">Step 3</div>
+      <h2>What is this about?</h2>
+      <p class="topic-hint">A short word or phrase for this post, product, or video. It will be auto-cleaned to lowercase with underscores.</p>
+      <div class="topic-input-wrap">
+        <input
+          id="topic-input"
+          class="topic-input"
+          type="text"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="e.g. ginger_beer or scarf review"
+          aria-label="Topic or description"
+        />
+      </div>
+      <div class="topic-examples">
+        Examples: <span>ginger_beer</span> <span>scarf_review</span> <span>winter_garden</span> <span>wool_socks</span>
+      </div>
+      <div id="topic-error" class="error-msg" role="alert"></div>
+    </div>
+
+    <!-- Generate button -->
+    <button id="generate-btn" class="generate-btn" type="button">
+      ✨ Generate link
+    </button>
+
+    <!-- Result -->
+    <div id="result-card" class="card result-card" aria-live="polite">
+      <div class="step-label">Your link</div>
+
+      <div id="warning-banner" class="warning-banner" role="alert"></div>
+
+      <div id="result-summary" class="result-summary"></div>
+
+      <div id="result-url-box" class="result-url-box" aria-label="Generated URL"></div>
+
+      <div class="result-actions">
+        <button id="copy-btn" class="copy-btn" type="button">📋 Copy link</button>
+        <button id="reset-btn" class="reset-btn" type="button">↺ Reset</button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    Chille UTM Link Builder · Links follow the <a href="https://drive.google.com/file/d/1I-vZELNH0W0xLH569f6lJNLGZwRw1RjO/view" target="_blank" rel="noopener" style="color:inherit">UTM standard</a>
+  </footer>
+
+  <script src="utm-rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
