@@ -40,9 +40,28 @@
       <div id="url-error" class="error-msg" role="alert"></div>
     </div>
 
-    <!-- Step 2: Platform + inline content question -->
-    <div class="card" id="step-platform">
+    <!-- Step 2: Content description -->
+    <div class="card" id="topic-section">
       <div class="step-label">Step 2</div>
+      <h2>Describe your content in a couple of words</h2>
+      <p class="topic-hint">What's this post, video, or card about? e.g. scarf review, ginger beer, wool socks</p>
+      <input
+        id="topic-input"
+        class="topic-input"
+        type="text"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        placeholder="e.g. scarf review"
+        aria-label="Describe your content"
+      />
+      <div id="topic-error" class="error-msg" role="alert"></div>
+    </div>
+
+    <!-- Step 3: Platform / placement -->
+    <div class="card" id="step-platform">
+      <div class="step-label">Step 3</div>
       <h2>Where are you sharing this?</h2>
 
       <div id="preset-groups" class="preset-groups"></div>
@@ -67,25 +86,6 @@
             <input id="manual-campaign" class="field-input" type="text" placeholder="e.g. organic" autocapitalize="off" autocorrect="off" spellcheck="false" />
           </div>
         </div>
-      </div>
-
-      <!-- Inline content question — shown after any platform is selected -->
-      <div id="topic-section" class="topic-inline" style="display:none">
-        <div class="topic-divider"></div>
-        <div class="topic-question">Describe your content in a couple of words</div>
-        <p class="topic-hint">What's this post, video, or card about? e.g. scarf review, ginger beer, wool socks</p>
-        <input
-          id="topic-input"
-          class="topic-input"
-          type="text"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-          spellcheck="false"
-          placeholder="e.g. scarf review"
-          aria-label="Describe your content"
-        />
-        <div id="topic-error" class="error-msg" role="alert"></div>
       </div>
     </div>
 

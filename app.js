@@ -151,18 +151,6 @@ PRESETS.filter(p => !p.manual).forEach(preset => {
   groups[preset.group].querySelector('.preset-buttons').appendChild(btn);
 });
 
-function showTopicSection(needsTopic) {
-  if (needsTopic) {
-    topicSection.style.display = '';
-    // Smooth focus after the section appears
-    setTimeout(() => topicInput.focus(), 60);
-  } else {
-    topicSection.style.display = 'none';
-    topicError.classList.remove('visible');
-    topicInput.classList.remove('error');
-  }
-}
-
 function selectPreset(preset, btn) {
   document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
   btn.classList.add('selected');
@@ -173,7 +161,6 @@ function selectPreset(preset, btn) {
   advancedToggle.classList.remove('open');
   advancedToggle.setAttribute('aria-expanded', 'false');
 
-  showTopicSection(preset.needsTopic);
   hideResult();
 }
 
@@ -187,12 +174,9 @@ advancedToggle.addEventListener('click', () => {
   if (isOpen) {
     document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
     selectedPreset = PRESETS.find(p => p.manual);
-    // Manual always needs a topic (used as utm_content)
-    showTopicSection(true);
     hideResult();
   } else {
     selectedPreset = null;
-    showTopicSection(false);
   }
 });
 
@@ -247,8 +231,8 @@ generateBtn.addEventListener('click', () => {
     return;
   }
 
-  // Validate topic when shown
-  if (topicSection.style.display !== 'none') {
+  // Validate topic when the selected preset requires it
+  if (selectedPreset && selectedPreset.needsTopic) {
     const cleaned = cleanTopic(topicInput.value);
     if (!cleaned) {
       topicError.textContent = 'Please describe what this link is about — a word or two is enough.';
@@ -388,7 +372,6 @@ resetBtn.addEventListener('click', () => {
   topicInput.value = '';
   topicInput.classList.remove('error');
   topicError.classList.remove('visible');
-  topicSection.style.display = 'none';
 
   document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
   selectedPreset = null;

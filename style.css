@@ -280,24 +280,7 @@ body {
   border-color: var(--brown);
 }
 
-/* ── Inline topic section (inside Step 2 card) ── */
-
-.topic-inline {
-  margin-top: 4px;
-}
-
-.topic-divider {
-  height: 1px;
-  background: var(--border);
-  margin: 20px 0 18px;
-}
-
-.topic-question {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 6px;
-}
+/* ── Topic field (Step 2 standalone card) ── */
 
 .topic-hint {
   font-size: 0.83rem;
