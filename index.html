@@ -40,7 +40,7 @@
       <div id="url-error" class="error-msg" role="alert"></div>
     </div>
 
-    <!-- Step 2: Platform / placement -->
+    <!-- Step 2: Platform + inline content question -->
     <div class="card" id="step-platform">
       <div class="step-label">Step 2</div>
       <h2>Where are you sharing this?</h2>
@@ -66,20 +66,14 @@
             <label for="manual-campaign">utm_campaign</label>
             <input id="manual-campaign" class="field-input" type="text" placeholder="e.g. organic" autocapitalize="off" autocorrect="off" spellcheck="false" />
           </div>
-          <div class="field-row">
-            <label for="manual-content">utm_content</label>
-            <input id="manual-content" class="field-input" type="text" placeholder="e.g. ginger_beer" autocapitalize="off" autocorrect="off" spellcheck="false" />
-          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Step 3: Topic (shown/hidden by JS) -->
-    <div class="card" id="topic-section" style="display:none">
-      <div class="step-label">Step 3</div>
-      <h2>What is this about?</h2>
-      <p class="topic-hint">A short word or phrase for this post, product, or video. It will be auto-cleaned to lowercase with underscores.</p>
-      <div class="topic-input-wrap">
+      <!-- Inline content question — shown after any platform is selected -->
+      <div id="topic-section" class="topic-inline" style="display:none">
+        <div class="topic-divider"></div>
+        <div class="topic-question">Describe your content in a couple of words</div>
+        <p class="topic-hint">What's this post, video, or card about? e.g. scarf review, ginger beer, wool socks</p>
         <input
           id="topic-input"
           class="topic-input"
@@ -88,14 +82,11 @@
           autocorrect="off"
           autocapitalize="off"
           spellcheck="false"
-          placeholder="e.g. ginger_beer or scarf review"
-          aria-label="Topic or description"
+          placeholder="e.g. scarf review"
+          aria-label="Describe your content"
         />
+        <div id="topic-error" class="error-msg" role="alert"></div>
       </div>
-      <div class="topic-examples">
-        Examples: <span>ginger_beer</span> <span>scarf_review</span> <span>winter_garden</span> <span>wool_socks</span>
-      </div>
-      <div id="topic-error" class="error-msg" role="alert"></div>
     </div>
 
     <!-- Generate button -->

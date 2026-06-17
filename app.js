@@ -37,20 +37,23 @@ function buildUrl(rawUrl, preset, topicRaw, manualFields) {
     source = manualFields.source.trim().toLowerCase();
     medium = manualFields.medium.trim().toLowerCase();
     campaign = manualFields.campaign.trim().toLowerCase();
-    content = manualFields.content.trim().toLowerCase();
-    if (!source || !medium || !campaign || !content) {
-      return { error: 'Please fill in all four fields for manual mode.' };
+    // Content always comes from the shared topic field for manual too
+    content = cleanTopic(topicRaw || '');
+    if (!source || !medium || !campaign) {
+      return { error: 'Please fill in source, medium, and campaign for manual mode.' };
+    }
+    if (!content) {
+      return { error: 'topic' };
     }
   } else {
     source = preset.source;
     medium = preset.medium;
     campaign = preset.campaign;
     if (preset.needsTopic) {
-      const cleaned = cleanTopic(topicRaw || '');
-      if (!cleaned) {
-        return { error: 'Please enter a topic or description for this link.' };
+      content = cleanTopic(topicRaw || '');
+      if (!content) {
+        return { error: 'topic' };
       }
-      content = cleaned;
     } else {
       content = preset.content;
     }
@@ -70,7 +73,7 @@ function buildUrl(rawUrl, preset, topicRaw, manualFields) {
 
 function makeSummary(preset, content, manualFields) {
   if (preset.manual) {
-    return `${manualFields.source} / ${manualFields.medium} link for ${manualFields.content || '—'}`;
+    return `${manualFields.source} / ${manualFields.medium} link for "${content}"`;
   }
   const labelMap = {
     fb_post: 'Facebook post',
@@ -91,27 +94,26 @@ function makeSummary(preset, content, manualFields) {
 
 /* ── DOM refs ── */
 
-const urlInput = document.getElementById('url-input');
-const urlError = document.getElementById('url-error');
+const urlInput     = document.getElementById('url-input');
+const urlError     = document.getElementById('url-error');
 const topicSection = document.getElementById('topic-section');
-const topicInput = document.getElementById('topic-input');
-const topicError = document.getElementById('topic-error');
-const generateBtn = document.getElementById('generate-btn');
-const resultCard = document.getElementById('result-card');
-const resultSummary = document.getElementById('result-summary');
+const topicInput   = document.getElementById('topic-input');
+const topicError   = document.getElementById('topic-error');
+const generateBtn  = document.getElementById('generate-btn');
+const resultCard   = document.getElementById('result-card');
+const resultSummary= document.getElementById('result-summary');
 const resultUrlBox = document.getElementById('result-url-box');
-const warningBanner = document.getElementById('warning-banner');
-const copyBtn = document.getElementById('copy-btn');
-const resetBtn = document.getElementById('reset-btn');
+const warningBanner= document.getElementById('warning-banner');
+const copyBtn      = document.getElementById('copy-btn');
+const resetBtn     = document.getElementById('reset-btn');
 const advancedToggle = document.getElementById('advanced-toggle');
-const advancedPanel = document.getElementById('advanced-panel');
-const manualSource = document.getElementById('manual-source');
-const manualMedium = document.getElementById('manual-medium');
+const advancedPanel  = document.getElementById('advanced-panel');
+const manualSource   = document.getElementById('manual-source');
+const manualMedium   = document.getElementById('manual-medium');
 const manualCampaign = document.getElementById('manual-campaign');
-const manualContent = document.getElementById('manual-content');
 
 let selectedPreset = null;
-let generatedUrl = '';
+let generatedUrl   = '';
 
 /* ── Build preset buttons ── */
 
@@ -130,7 +132,6 @@ PRESETS.filter(p => !p.manual).forEach(preset => {
 
     const btns = document.createElement('div');
     btns.className = 'preset-buttons';
-    btns.id = `group-btns-${preset.group.replace(/\W/g, '')}`;
     groups[preset.group].appendChild(btns);
 
     presetGroups.appendChild(groups[preset.group]);
@@ -147,30 +148,32 @@ PRESETS.filter(p => !p.manual).forEach(preset => {
   `;
   btn.addEventListener('click', () => selectPreset(preset, btn));
 
-  const btnsContainer = groups[preset.group].querySelector('.preset-buttons');
-  btnsContainer.appendChild(btn);
+  groups[preset.group].querySelector('.preset-buttons').appendChild(btn);
 });
 
-function selectPreset(preset, btn) {
-  // Deselect all
-  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
-  // If clicking the already-selected manual preset, keep it
-  btn.classList.add('selected');
-  selectedPreset = preset;
-
-  // Show/hide topic section
-  if (preset.needsTopic) {
+function showTopicSection(needsTopic) {
+  if (needsTopic) {
     topicSection.style.display = '';
+    // Smooth focus after the section appears
+    setTimeout(() => topicInput.focus(), 60);
   } else {
     topicSection.style.display = 'none';
     topicError.classList.remove('visible');
+    topicInput.classList.remove('error');
   }
+}
 
-  // Collapse advanced panel when a normal preset is tapped
+function selectPreset(preset, btn) {
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedPreset = preset;
+
+  // Collapse advanced panel
   advancedPanel.classList.remove('open');
   advancedToggle.classList.remove('open');
+  advancedToggle.setAttribute('aria-expanded', 'false');
 
-  // Clear result
+  showTopicSection(preset.needsTopic);
   hideResult();
 }
 
@@ -179,15 +182,17 @@ function selectPreset(preset, btn) {
 advancedToggle.addEventListener('click', () => {
   const isOpen = advancedPanel.classList.toggle('open');
   advancedToggle.classList.toggle('open', isOpen);
+  advancedToggle.setAttribute('aria-expanded', String(isOpen));
 
   if (isOpen) {
-    // Deselect any normal preset
     document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
     selectedPreset = PRESETS.find(p => p.manual);
-    topicSection.style.display = 'none';
+    // Manual always needs a topic (used as utm_content)
+    showTopicSection(true);
     hideResult();
   } else {
     selectedPreset = null;
+    showTopicSection(false);
   }
 });
 
@@ -195,14 +200,13 @@ advancedToggle.addEventListener('click', () => {
 
 topicInput.addEventListener('input', () => {
   const cleaned = cleanTopic(topicInput.value);
-  // Only update display if the raw value wouldn't produce the same cleaned output
-  // (avoids fighting cursor position on simple chars)
   if (topicInput.value !== cleaned) {
     const start = topicInput.selectionStart;
     topicInput.value = cleaned;
     topicInput.setSelectionRange(start, start);
   }
   topicError.classList.remove('visible');
+  topicInput.classList.remove('error');
 });
 
 /* ── URL field: clear error on change ── */
@@ -230,7 +234,7 @@ generateBtn.addEventListener('click', () => {
       urlInput.classList.remove('error');
       urlError.classList.remove('visible');
     } catch {
-      urlError.textContent = 'That doesn\'t look like a valid URL. Make sure it starts with https://';
+      urlError.textContent = "That doesn't look like a valid URL. Make sure it starts with https://";
       urlError.classList.add('visible');
       urlInput.classList.add('error');
       valid = false;
@@ -239,16 +243,15 @@ generateBtn.addEventListener('click', () => {
 
   // Validate preset selection
   if (!selectedPreset) {
-    // Scroll to preset section
     document.getElementById('step-platform').scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
 
-  // Validate topic
-  if (!selectedPreset.manual && selectedPreset.needsTopic) {
+  // Validate topic when shown
+  if (topicSection.style.display !== 'none') {
     const cleaned = cleanTopic(topicInput.value);
     if (!cleaned) {
-      topicError.textContent = 'Please enter a word or phrase that describes this link.';
+      topicError.textContent = 'Please describe what this link is about — a word or two is enough.';
       topicError.classList.add('visible');
       topicInput.classList.add('error');
       valid = false;
@@ -261,52 +264,49 @@ generateBtn.addEventListener('click', () => {
     source: manualSource.value,
     medium: manualMedium.value,
     campaign: manualCampaign.value,
-    content: manualContent.value,
   };
 
   const result = buildUrl(rawUrl, selectedPreset, topicInput.value, manualFields);
 
+  if (result.error === 'topic') {
+    topicError.textContent = 'Please describe what this link is about — a word or two is enough.';
+    topicError.classList.add('visible');
+    topicInput.classList.add('error');
+    return;
+  }
+
   if (result.error) {
-    if (result.error.includes('URL')) {
+    if (result.error.toLowerCase().includes('url')) {
       urlError.textContent = result.error;
       urlError.classList.add('visible');
       urlInput.classList.add('error');
-    } else if (result.error.includes('topic')) {
-      topicError.textContent = result.error;
-      topicError.classList.add('visible');
     } else {
-      // Manual fields error — show in warning banner
       warningBanner.textContent = result.error;
       warningBanner.classList.add('visible');
     }
     return;
   }
 
-  generatedUrl = result.url;
   showResult(result);
 });
 
 function showResult({ url, hadExistingUtms, content }) {
   generatedUrl = url;
 
-  // Warning about replaced UTMs
   if (hadExistingUtms) {
-    warningBanner.textContent = 'This URL already had tracking parameters — we\'ve replaced them with the correct Chille values.';
+    warningBanner.textContent = "This URL already had tracking parameters — we've replaced them with the correct Chille values.";
     warningBanner.classList.add('visible');
   } else {
     warningBanner.classList.remove('visible');
   }
 
-  // Summary
   const summary = makeSummary(selectedPreset, content, {
     source: manualSource.value,
     medium: manualMedium.value,
     campaign: manualCampaign.value,
-    content: manualContent.value,
   });
   resultSummary.innerHTML = `<strong>${summary}</strong>`;
 
-  // URL display — highlight UTM params
   const [base, queryAndHash] = splitForDisplay(url);
   resultUrlBox.innerHTML = escapeHtml(base) + highlightUtms(queryAndHash);
 
@@ -333,12 +333,10 @@ function splitForDisplay(url) {
 
 function highlightUtms(queryAndHash) {
   if (!queryAndHash) return '';
-  // Split off hash
   const hashIdx = queryAndHash.indexOf('#');
-  let query = hashIdx === -1 ? queryAndHash : queryAndHash.slice(0, hashIdx);
-  const hash = hashIdx === -1 ? '' : queryAndHash.slice(hashIdx);
+  const query = hashIdx === -1 ? queryAndHash : queryAndHash.slice(0, hashIdx);
+  const hash  = hashIdx === -1 ? '' : queryAndHash.slice(hashIdx);
 
-  // Highlight &utm_* and ?utm_* params
   const highlighted = escapeHtml(query).replace(
     /([?&])(utm_[^=&]+=[^&#]*)/g,
     (_, sep, pair) => `${escapeHtml(sep)}<span class="utm-highlight">${escapeHtml(pair)}</span>`
@@ -362,7 +360,6 @@ copyBtn.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(generatedUrl);
   } catch {
-    // Fallback for browsers/contexts without clipboard API
     const ta = document.createElement('textarea');
     ta.value = generatedUrl;
     ta.style.position = 'fixed';
@@ -398,10 +395,10 @@ resetBtn.addEventListener('click', () => {
 
   advancedPanel.classList.remove('open');
   advancedToggle.classList.remove('open');
+  advancedToggle.setAttribute('aria-expanded', 'false');
   manualSource.value = '';
   manualMedium.value = '';
   manualCampaign.value = '';
-  manualContent.value = '';
 
   hideResult();
   window.scrollTo({ top: 0, behavior: 'smooth' });
